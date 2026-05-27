@@ -1,0 +1,47 @@
+$fg-color: #{"@theme_fg_color"};
+$bg-color: #{"@theme_bg_color"};
+
+window.Overlay {
+  .container{
+    background-color: #000000aa;
+    padding: 64px;
+  }
+
+  .clock-label {
+      font-size: 48px;
+      font-weight: bold;
+      color: $fg-color;
+  }
+  .llm-chat {
+      padding: 8px;
+      min-height: 200px;
+
+      .messages {
+          padding: 4px;
+          gap: 6px;
+      }
+
+      .message {
+          padding: 6px 10px;
+          border-radius: 10px;
+          max-width: 80%;
+
+          &.user {
+              margin-left: 40px;
+          }
+
+          &.assistant {
+              margin-right: 40px;
+          }
+      }
+
+      .input-row {
+          margin-top: 6px;
+          gap: 6px;
+
+          entry { border-radius: 8px; }
+          button { border-radius: 8px; min-width: 60px; }
+          button.loading { opacity: 0.5; }
+      }
+  }
+}
