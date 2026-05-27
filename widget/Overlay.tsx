@@ -3,7 +3,6 @@ import app from "ags/gtk4/app";
 import Clock from "./Clock";
 import CalendarWidget from "./CalendarWidget";
 import LLMChat from "./LLMChat";
-import EmailList from "./EmailList";
 
 export default function Overlay() {
     const { TOP, LEFT, RIGHT, BOTTOM } = Astal.WindowAnchor;
@@ -19,23 +18,21 @@ export default function Overlay() {
             exclusivity={Astal.Exclusivity.NORMAL}
             keymode={Astal.Keymode.EXCLUSIVE}
         >
-            <box orientation={Gtk.Orientation.VERTICAL} hexpand vexpand class="container">
-                <box halign={Gtk.Align.CENTER}>
+            <box halign={Gtk.Align.CENTER} hexpand={true}>
+                <box 
+                    cssClasses={["container"]} 
+                    orientation={Gtk.Orientation.VERTICAL} 
+                    spacing={24} 
+                    widthRequest={1000}
+                >
                     <Clock />
-                </box>
 
-                <box hexpand vexpand>
-                    <box hexpand halign={Gtk.Align.FILL} valign={Gtk.Align.FILL}>
-                        <CalendarWidget />
+                    <box orientation={Gtk.Orientation.HORIZONTAL} spacing={24} hexpand vexpand>
+                        <box hexpand vexpand cssClasses={["grid-card"]}>
+                            <CalendarWidget />
+                        </box>
                     </box>
-                </box>
-                <box hexpand vexpand>
-                    <box hexpand halign={Gtk.Align.FILL} valign={Gtk.Align.FILL}>
-                        <EmailList />
-                    </box>
-                </box>
 
-                <box hexpand vexpand>
                     <LLMChat />
                 </box>
             </box>

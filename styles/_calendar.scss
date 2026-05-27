@@ -1,0 +1,73 @@
+@use 'variables';
+
+window.Overlay {
+  .calendar-container {
+    background: transparent;
+    border-radius: 20px;
+  }
+
+  .calendar-widget {
+    background: transparent;
+    font-size: 14px;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+
+    calendar {
+      padding: 0;
+      border-radius: 20px;
+      border: none;
+      background-color: transparent;
+
+      &.view {
+        background-color: rgba(20, 20, 35, 0.6);
+        border: none;
+      }
+
+      .button {
+        border-radius: 12px;
+        min-height: 34px;
+        color: variables.$text-primary;
+        background: transparent;
+        transition: variables.$transition-fast;
+
+        &:hover {
+          background-color: rgba(variables.$accent-primary, 0.2);
+        }
+      }
+
+      .header {
+        background-color: rgba(variables.$accent-primary, 0.15);
+        font-weight: bold;
+        padding: 12px;
+        color: variables.$text-primary;
+        border-bottom: 1px solid variables.$border-default;
+      }
+
+      .day {
+        border-radius: 30px;
+        padding: 10px;
+        font-size: 13px;
+        transition: variables.$transition-fast;
+        color: variables.$text-secondary;
+
+        &:selected {
+          background: variables.$accent-gradient;
+          color: variables.$text-primary;
+          font-weight: bold;
+          box-shadow: 0 2px 8px rgba(variables.$accent-primary, 0.4);
+        }
+
+        &:hover {
+          background-color: rgba(variables.$accent-primary, 0.3);
+          color: variables.$text-primary;
+        }
+      }
+
+      // Weekend styling (optional)
+      .day.weekend {
+        color: rgba(variables.$accent-primary-light, 0.8);
+      }
+    }
+  }
+}

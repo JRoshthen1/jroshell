@@ -1,0 +1,82 @@
+@use 'variables';
+
+window.Overlay {
+  .email-list-container {
+    padding: 4px;
+  }
+
+  .email-scroll {
+    margin-top: 8px;
+    border-radius: 16px;
+  }
+
+  .email-list {
+    margin-top: 4px;
+    padding: 4px;
+  }
+
+  .email-item {
+    background: rgba(variables.$bg-surface, 0.6);
+    border-radius: 20px;
+    padding: 16px;
+    transition: variables.$transition-fast;
+    border: 1px solid rgba(variables.$border-default, 0.5);
+    
+    &:hover {
+      background: rgba(variables.$bg-surface-hover, 0.8);
+      border-color: variables.$border-accent;
+      transform: translateX(4px);
+    }
+  }
+  
+  .email-subject {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: variables.$text-primary;
+    letter-spacing: -0.2px;
+  }
+  
+  .email-sender {
+    font-size: 13px;
+    font-weight: 500;
+    color: variables.$text-secondary;
+  }
+  
+  .email-separator {
+    font-size: 12px;
+    color: variables.$text-muted;
+  }
+  
+  .email-date {
+    font-size: 12px;
+    color: variables.$text-muted;
+  }
+  
+  .status-box {
+    background: rgba(variables.$bg-surface, 0.4);
+    border-radius: 28px;
+    padding: 32px 20px;
+    margin: 20px 0;
+  }
+
+  .status-text {
+    color: variables.$text-muted;
+    font-size: 14px;
+  }
+
+  .spinner {
+    font-size: 28px;
+    animation: spin 1s linear infinite;
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    opacity: 0.7;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+}

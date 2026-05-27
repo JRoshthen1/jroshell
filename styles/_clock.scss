@@ -1,0 +1,27 @@
+@use 'variables';
+
+window.Overlay {
+  .clock-card {
+    background: rgba(20, 20, 35, 0.7);
+    border: 1px solid variables.$border-accent;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  .clock-time {
+    font-size: 72px;
+    font-weight: 800;
+    font-family: variables.$font-monospace;
+    color: variables.$text-primary;
+    text-shadow: 0 0 15px rgba(122, 162, 247, 0.5);
+    letter-spacing: 6px;
+  }
+  
+  .clock-date {
+    font-size: 20px;
+    font-weight: 500;
+    font-family: variables.$font-monospace;
+    color: variables.$text-secondary;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+}

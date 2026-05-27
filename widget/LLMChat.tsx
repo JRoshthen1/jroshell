@@ -4,19 +4,44 @@ import Pango from "gi://Pango";
 import { streamCompletion, type Message } from "../lib/llm";
 
 function MessageLabel(msg: Message) {
+    let displayContent = msg.content;
+    if (msg.role === "assistant" && !displayContent) {
+        displayContent = "⟳";
+    }
     const label = new Gtk.Label({
-        label: msg.content || (msg.role === "assistant" ? "▋" : ""),
+        label: displayContent,
         wrap: true,
         wrap_mode: Pango.WrapMode.WORD_CHAR,
-        xalign: msg.role === "user" ? 1 : 0,
-        halign: msg.role === "user" ? Gtk.Align.END : Gtk.Align.START,
         selectable: true,
         use_markup: false,
-        max_width_chars: 60,
+        max_width_chars: 70,
     });
     label.add_css_class("message");
     label.add_css_class(msg.role);
+    if (msg.role === "assistant" && !msg.content) {
+        label.add_css_class("thinking");
+    }
     return label;
+}
+
+function EmptyStateContent() {
+    const box = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        halign: Gtk.Align.CENTER,
+        valign: Gtk.Align.CENTER,
+        hexpand: true,
+        vexpand: true,
+        cssClasses: ["empty-state"],
+    });
+
+    const picture = Gtk.Picture.new_for_filename("assets/ai-assistant.svg");
+
+    const title = new Gtk.Label({ label: "AI Assistant", cssClasses: ["empty-title"] });
+    const subtitle = new Gtk.Label({ label: "What do you need?", cssClasses: ["empty-subtitle"] });
+    box.append(picture);
+    box.append(title);
+    box.append(subtitle);
+    return box;
 }
 
 export default function LLMChat() {
@@ -26,6 +51,8 @@ export default function LLMChat() {
 
     let scrolled: Gtk.ScrolledWindow | undefined;
     let messagesBox: Gtk.Box | undefined;
+    let stack: Gtk.Stack | undefined;
+    let entryRef: Gtk.Entry | undefined;
 
     const scrollToBottom = () => {
         if (!scrolled) return;
@@ -33,24 +60,45 @@ export default function LLMChat() {
         adj.value = adj.upper - adj.page_size;
     };
 
-    // --- fixed effect ---
+    // Update messages box and stack visibility when messages change
     createEffect(() => {
-        const msgs = messages();              // always read the reactive state
-        if (!messagesBox) return;             // can't update yet, but dependency is now tracked
+        const msgs = messages();
+        if (!messagesBox) return;
 
-        // clear
+        // Clear existing messages
         let child = messagesBox.get_first_child();
         while (child) {
             const next = child.get_next_sibling();
             messagesBox.remove(child);
             child = next;
         }
-        // rebuild from msgs (we already have the array, no need to call messages() again)
+
+        // Add current messages
         for (const msg of msgs) {
-            messagesBox.append(MessageLabel(msg));
+            const rowBox = new Gtk.Box({
+                orientation: Gtk.Orientation.HORIZONTAL,
+                hexpand: true,
+                cssClasses: ["message-row", msg.role],
+            });
+            
+            const msgLabel = MessageLabel(msg);
+            if (msg.role === "user") {
+                rowBox.set_halign(Gtk.Align.END);
+                rowBox.append(msgLabel);
+            } else {
+                rowBox.set_halign(Gtk.Align.START);
+                rowBox.append(msgLabel);
+            }
+            messagesBox.append(rowBox);
         }
         scrollToBottom();
+
+        // Switch stack page
+        if (stack) {
+            stack.set_visible_child_name(msgs.length === 0 ? "empty" : "chat");
+        }
     });
+
 
     const send = async () => {
         const text = input().trim();
@@ -59,6 +107,10 @@ export default function LLMChat() {
         const userMsgs: Message[] = [...messages(), { role: "user", content: text }];
         setMessages([...userMsgs, { role: "assistant", content: "" }]);
         setInput("");
+
+        // Force‑clear the entry widget to work around the binding glitch
+        entryRef?.set_text("");
+
         setLoading(true);
 
         await streamCompletion(
@@ -78,34 +130,51 @@ export default function LLMChat() {
     };
 
     return (
-        <box orientation={Gtk.Orientation.VERTICAL} hexpand vexpand cssClasses={["llm-chat"]}>
+        <box orientation={Gtk.Orientation.VERTICAL} vexpand={true} hexpand={true} cssClasses={["llm-chat", "grid-card"]}>
             <scrolledwindow
-                hexpand
-                vexpand
+                vexpand={true}
+                hexpand={true}
+                cssClasses={["chat-scroll"]}
                 onRealize={(self: Gtk.ScrolledWindow) => { scrolled = self; }}
             >
-                <box
-                    orientation={Gtk.Orientation.VERTICAL}
-                    hexpand
-                    spacing={6}
-                    cssClasses={["messages"]}
-                    onRealize={(self: Gtk.Box) => { messagesBox = self; }}
+                <stack
+                    transition_type={Gtk.StackTransitionType.CROSSFADE}
+                    onRealize={(self: Gtk.Stack) => {
+                        stack = self;
+                        // Add empty state page
+                        const emptyPage = EmptyStateContent();
+                        self.add_named(emptyPage, "empty");
+                        // Add chat page
+                        const chatBox = new Gtk.Box({
+                            orientation: Gtk.Orientation.VERTICAL,
+                            spacing: 10,
+                            cssClasses: ["messages"],
+                        });
+                        self.add_named(chatBox, "chat");
+                        messagesBox = chatBox;
+                        // Start with empty state visible
+                        self.set_visible_child_name("empty");
+                    }}
                 />
             </scrolledwindow>
 
-            <box spacing={6} cssClasses={["input-row"]}>
+            <box spacing={10} cssClasses={["input-row"]}>
                 <entry
-                    hexpand
-                    placeholderText="Message..."
+                    hexpand={true}
+                    placeholderText="Ask me anything..."
                     text={input()}
                     sensitive={!loading()}
+                    cssClasses={["chat-input"]}
                     onChanged={(self) => setInput(self.text)}
                     onActivate={send}
-                    onRealize={(self) => self.grab_focus()}
+                    onRealize={(self) => {
+                        entryRef = self;
+                        self.grab_focus();
+                    }}
                 />
                 <button
-                    cssClasses={loading() ? ["loading"] : []}
-                    label={loading() ? "…" : "Send"}
+                    cssClasses={loading() ? ["send-button", "loading"] : ["send-button"]}
+                    label={loading() ? "⏳" : "➤"}
                     sensitive={!loading()}
                     onClicked={send}
                 />
