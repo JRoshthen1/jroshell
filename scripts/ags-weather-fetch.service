@@ -1,0 +1,8 @@
+[Unit]
+Description=Fetch weather data for AGS
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ags-weather-fetch.sh
+StandardOutput=journal
+StandardError=journal

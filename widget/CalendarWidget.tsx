@@ -5,6 +5,7 @@ export default function CalendarWidget() {
     calendar.set_hexpand(true);
     calendar.set_vexpand(true);
     calendar.add_css_class("calendar-widget");
+    calendar.add_css_class("grid-card");
 
     // Wrap in a box to ensure proper expansion and alignment
     const container = new Gtk.Box({
