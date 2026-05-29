@@ -3,10 +3,11 @@
 window.Overlay {
   .llm-chat {
     padding: 20px;
+    font-family: variables.$font-sans;
   }
 
   .chat-scroll {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     border-radius: 20px;
   }
 
@@ -62,8 +63,111 @@ window.Overlay {
     to { transform: rotate(360deg); }
   }
 
+  // ── backend toggle ─────────────────────────────────────────────────────
+
+  .backend-toggle {
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid variables.$border-default;
+  }
+
+  .toggle-btn {
+    padding: 0 8px;
+    font-size: 13px;
+    font-family: variables.$font-sans;
+    font-weight: 500;
+    background: transparent;
+    color: variables.$text-muted;
+    border: none;
+    border-radius: 0;
+    transition: variables.$transition-fast;
+
+    &:first-child {
+      border-radius: 28px 0 0 28px;
+    }
+
+    &:last-child {
+      border-radius: 0 28px 28px 0;
+    }
+
+    &:hover {
+      color: variables.$text-primary;
+      background: rgba(variables.$accent-primary, 0.15);
+    }
+
+    &.active {
+      background: variables.$accent-gradient;
+      color: variables.$text-primary;
+    }
+  }
+
+  // ── model selector button ──────────────────────────────────────────────
+
+  .model-selector {
+    font-size: 13px;
+    padding: 0 8px;
+    font-family: variables.$font-sans;
+    font-weight: 500;
+    background: rgba(variables.$bg-surface, 0.5);
+    color: variables.$text-muted;
+    border: 1px solid variables.$border-default;
+    border-radius: 28px;
+    transition: variables.$transition-fast;
+
+    &:hover {
+      color: variables.$text-primary;
+      border-color: variables.$accent-primary;
+      background: rgba(variables.$bg-surface, 0.8);
+    }
+  }
+
+  // ── model popover ──────────────────────────────────────────────────────
+
+  .model-popover {
+    background: variables.$bg-surface-hover;
+    border: 1px solid variables.$border-default;
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .model-popover contents{
+    background: transparent;
+    outline: 2px solid variables.$bg-surface-hover;
+    border: none;
+  }
+
+  .model-list {
+    background: variables.$bg-surface-hover;
+    min-width: 180px;
+  }
+
+  .model-item {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: variables.$font-sans;
+    font-weight: 400;
+    color: variables.$text-secondary;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    transition: variables.$transition-fast;
+
+    &:hover {
+      background: rgba(variables.$accent-primary, 0.15);
+      color: variables.$text-primary;
+    }
+
+    &.active {
+      background: rgba(variables.$accent-primary, 0.2);
+      color: variables.$accent-primary-light;
+      font-weight: 500;
+    }
+  }
+
+  // ── input row ──────────────────────────────────────────────────────────
+
   .input-row {
-    margin-top: 8px;
+    margin-top: 4px;
   }
 
   .chat-input {
@@ -76,6 +180,7 @@ window.Overlay {
     border: 1px solid variables.$border-default;
     transition: variables.$transition-fast;
     color: variables.$text-primary;
+    outline: none;
 
     &:focus {
       border-color: variables.$accent-primary;

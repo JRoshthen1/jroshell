@@ -1,7 +1,7 @@
 import { Gtk } from "ags/gtk4";
 import { createState, createEffect } from "ags";
 import Pango from "gi://Pango";
-import { streamCompletion, type Message } from "../lib/llm";
+import { streamCompletion, type Message, type Backend, getConfig, MODELS } from "../lib/llm";
 
 function MessageLabel(msg: Message) {
     let displayContent = msg.content;
@@ -36,7 +36,7 @@ function EmptyStateContent() {
 
     const picture = Gtk.Picture.new_for_filename("assets/ai-assistant.svg");
 
-    const title = new Gtk.Label({ label: "AI Assistant", cssClasses: ["empty-title"] });
+    const title = new Gtk.Label({ label: "", cssClasses: ["empty-title"] });
     const subtitle = new Gtk.Label({ label: "What do you need?", cssClasses: ["empty-subtitle"] });
     box.append(picture);
     box.append(title);
@@ -48,11 +48,90 @@ export default function LLMChat() {
     const [messages, setMessages] = createState<Message[]>([]);
     const [input, setInput] = createState("");
     const [loading, setLoading] = createState(false);
+    const [backend, setBackend] = createState<Backend>("deepseek");
+    const [model, setModel] = createState(MODELS["deepseek"][0]);
 
     let scrolled: Gtk.ScrolledWindow | undefined;
     let messagesBox: Gtk.Box | undefined;
     let stack: Gtk.Stack | undefined;
     let entryRef: Gtk.Entry | undefined;
+    let modelPopover: Gtk.Popover | undefined;
+    let modelBtn: Gtk.Button | undefined;
+    let deepseekBtn: Gtk.Button | undefined;
+    let ollamaBtn: Gtk.Button | undefined;
+
+    // ── model popover ──────────────────────────────────────────────────────
+
+    function buildModelPopover(): Gtk.Popover {
+        const listBox = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 4,
+            cssClasses: ["model-list"],
+        });
+
+        for (const m of MODELS[backend()]) {
+            const btn = new Gtk.Button({
+                label: m,
+                halign: Gtk.Align.FILL,
+                cssClasses: m === model() ? ["model-item", "active"] : ["model-item"],
+            });
+            btn.connect("clicked", () => {
+                setModel(m);
+                modelPopover?.popdown();
+            });
+            listBox.append(btn);
+        }
+
+        const pop = new Gtk.Popover({
+            has_arrow: false,
+            cssClasses: ["model-popover"],
+        });
+        pop.set_child(listBox);
+        return pop;
+    }
+
+    function openModelPopover() {
+        if (!modelBtn) return;
+
+        // Rebuild popover so it reflects current backend models + active state
+        if (modelPopover) {
+            modelPopover.unparent();
+            modelPopover = undefined;
+        }
+        modelPopover = buildModelPopover();
+        modelPopover.set_parent(modelBtn);
+        modelPopover.popup();
+    }
+
+    // ── backend switch ─────────────────────────────────────────────────────
+
+    function switchBackend(b: Backend) {
+        setBackend(b);
+        // Reset model to the first model of the new backend
+        setModel(MODELS[b][0]);
+    }
+
+    // Update model button label whenever backend or model changes
+    createEffect(() => {
+        const _bk = backend();
+        const _md = model();
+        if (modelBtn) {
+            modelBtn.label = _md;
+        }
+    });
+
+    // Update backend toggle button CSS classes whenever backend changes
+    createEffect(() => {
+        const _bk = backend();
+        if (deepseekBtn) {
+            deepseekBtn.css_classes = _bk === "deepseek" ? ["toggle-btn", "active"] : ["toggle-btn"];
+        }
+        if (ollamaBtn) {
+            ollamaBtn.css_classes = _bk === "ollama" ? ["toggle-btn", "active"] : ["toggle-btn"];
+        }
+    });
+
+    // ── scroll helper ──────────────────────────────────────────────────────
 
     const scrollToBottom = () => {
         if (!scrolled) return;
@@ -60,7 +139,8 @@ export default function LLMChat() {
         adj.value = adj.upper - adj.page_size;
     };
 
-    // Update messages box and stack visibility when messages change
+    // ── message rendering ──────────────────────────────────────────────────
+
     createEffect(() => {
         const msgs = messages();
         if (!messagesBox) return;
@@ -80,7 +160,7 @@ export default function LLMChat() {
                 hexpand: true,
                 cssClasses: ["message-row", msg.role],
             });
-            
+
             const msgLabel = MessageLabel(msg);
             if (msg.role === "user") {
                 rowBox.set_halign(Gtk.Align.END);
@@ -99,6 +179,7 @@ export default function LLMChat() {
         }
     });
 
+    // ── send ───────────────────────────────────────────────────────────────
 
     const send = async () => {
         const text = input().trim();
@@ -113,7 +194,10 @@ export default function LLMChat() {
 
         setLoading(true);
 
+        const cfg = getConfig(backend(), model());
+
         await streamCompletion(
+            cfg,
             userMsgs,
             (chunk) => {
                 const all = messages();
@@ -128,6 +212,8 @@ export default function LLMChat() {
             },
         );
     };
+
+    // ── UI ─────────────────────────────────────────────────────────────────
 
     return (
         <box orientation={Gtk.Orientation.VERTICAL} vexpand={true} hexpand={true} cssClasses={["llm-chat", "grid-card"]}>
@@ -158,7 +244,35 @@ export default function LLMChat() {
                 />
             </scrolledwindow>
 
+            {/* ── input row ── */}
             <box spacing={10} cssClasses={["input-row"]}>
+                {/* ── toolbar row: backend toggle + model selector ── */}
+                <box orientation={Gtk.Orientation.VERTICAL} spacing={4} cssClasses={["toolbar-row"]}>
+                    {/* Backend toggle */}
+                    <box cssClasses={["backend-toggle"]}>
+                        <button
+                            cssClasses={backend() === "deepseek" ? ["toggle-btn", "active"] : ["toggle-btn"]}
+                            label="DeepSeek"
+                            onRealize={(self) => { deepseekBtn = self; }}
+                            onClicked={() => switchBackend("deepseek")}
+                        />
+                        <button
+                            cssClasses={backend() === "ollama" ? ["toggle-btn", "active"] : ["toggle-btn"]}
+                            label="Ollama"
+                            onRealize={(self) => { ollamaBtn = self; }}
+                            onClicked={() => switchBackend("ollama")}
+                        />
+                    </box>
+
+                    {/* Model selector */}
+                    <button
+                        cssClasses={["model-selector"]}
+                        label={model()}
+                        onRealize={(self) => { modelBtn = self; }}
+                        onClicked={openModelPopover}
+                    />
+                </box>
+
                 <entry
                     hexpand={true}
                     placeholderText="Ask me anything..."
@@ -167,10 +281,6 @@ export default function LLMChat() {
                     cssClasses={["chat-input"]}
                     onChanged={(self) => setInput(self.text)}
                     onActivate={send}
-                    onRealize={(self) => {
-                        entryRef = self;
-                        self.grab_focus();
-                    }}
                 />
                 <button
                     cssClasses={loading() ? ["send-button", "loading"] : ["send-button"]}

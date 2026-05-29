@@ -3,6 +3,7 @@
 window.Overlay {
   .email-list-container {
     border-radius: 16px;
+    font-family: variables.$font-sans;
   }
 
   .email-scroll {
@@ -26,7 +27,6 @@ window.Overlay {
   }
   
   .email-subject {
-    font-family: variables.$font-sans;
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 10px;
@@ -60,7 +60,7 @@ window.Overlay {
 
   .status-text {
     color: variables.$text-muted;
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .spinner {
@@ -71,6 +71,7 @@ window.Overlay {
   .empty-icon {
     font-size: 48px;
     opacity: 0.7;
+    margin-bottom: 1rem;
   }
 
   @keyframes spin {

@@ -51,6 +51,8 @@ export default function EmailList() {
             // Empty state
             const emptyBox = new Gtk.Box({
                 halign: Gtk.Align.CENTER,
+                valign: Gtk.Align.START,
+                orientation: Gtk.Orientation.VERTICAL,
                 cssClasses: ["status-box"],
             });
             emptyBox.append(new Gtk.Label({ label: "📭", cssClasses: ["empty-icon"] }));
