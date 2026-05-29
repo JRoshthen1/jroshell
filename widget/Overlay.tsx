@@ -5,6 +5,7 @@ import CalendarWidget from "./CalendarWidget";
 import LLMChat from "./LLMChat";
 import WeatherWidget from "./WeatherWidget";
 import EmailList from "./EmailList";
+import RSSList from "./RSSList";
 
 export default function Overlay() {
     const { TOP, LEFT, RIGHT, BOTTOM } = Astal.WindowAnchor;
@@ -37,6 +38,7 @@ export default function Overlay() {
 
                     <box orientation={Gtk.Orientation.HORIZONTAL} spacing={12} hexpand vexpand={true} heightRequest={300}>
                         <EmailList/>
+                        <RSSList/>
                     </box>
 
                     <box orientation={Gtk.Orientation.HORIZONTAL} hexpand vexpand={true} heightRequest={400}>
