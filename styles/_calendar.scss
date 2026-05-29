@@ -7,11 +7,9 @@ window.Overlay {
   }
 
   .calendar-widget {
-    background: transparent;
     font-size: 14px;
-    padding: 0;
+    padding: 0 8px;
     border: none;
-    border-radius: 20px;
 
     calendar {
       padding: 0;

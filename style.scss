@@ -7,13 +7,12 @@
 
 window.Overlay {
   .container {
-    padding: 24px;
+    margin: 12px 0 12px 0;
   }
 
   .grid-card {
     background: variables.$bg-surface;
-    border-radius: 24px;
-    padding: 20px;
+    border-radius: 12px;
     border: 1px solid variables.$border-default;
     transition: variables.$transition-default;
 
@@ -22,14 +21,5 @@ window.Overlay {
       border-color: variables.$border-accent;
       background: variables.$bg-surface-hover;
     }
-  }
-  
-  .section-title {
-    font-size: 14px;
-    font-weight: bold;
-    padding-bottom: 6px;
-    border-bottom: 2px solid variables.$accent-primary;
-    color: variables.$text-primary;
-    letter-spacing: 0.5px;
   }
 }

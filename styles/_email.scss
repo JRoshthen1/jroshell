@@ -2,39 +2,37 @@
 
 window.Overlay {
   .email-list-container {
-    padding: 4px;
+    border-radius: 16px;
   }
 
   .email-scroll {
-    margin-top: 8px;
-    border-radius: 16px;
+    border-radius: 12px;
+    background-color: variables.$bg-base;
   }
 
   .email-list {
     margin-top: 4px;
-    padding: 4px;
+    padding: 0 12px;
   }
 
   .email-item {
-    background: rgba(variables.$bg-surface, 0.6);
-    border-radius: 20px;
-    padding: 16px;
+    padding: 10px;
     transition: variables.$transition-fast;
-    border: 1px solid rgba(variables.$border-default, 0.5);
+    border-bottom: 1px solid variables.$border-default;
     
     &:hover {
-      background: rgba(variables.$bg-surface-hover, 0.8);
-      border-color: variables.$border-accent;
-      transform: translateX(4px);
+      border-color: variables.$accent-primary;
     }
   }
   
   .email-subject {
+    font-family: variables.$font-sans;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 10px;
     color: variables.$text-primary;
     letter-spacing: -0.2px;
+    border-bottom: 2px solid variables.$accent-primary;
   }
   
   .email-sender {

@@ -1,6 +1,7 @@
 import { Gtk } from "ags/gtk4";
 import GLib from "gi://GLib";
 import Gio from "gi://Gio";
+import { watchFile } from "../lib/fileMonitor";
 
 interface WeatherData {
     current: {
@@ -101,6 +102,7 @@ export default function WeatherWidget() {
     function readWeatherFile(): WeatherData | null {
         try {
             const file = Gio.File.new_for_path(cachePath);
+            if (!file.query_exists(null)) return null;
             const [ok, contents] = file.load_contents(null);
             if (ok) return JSON.parse(new TextDecoder("utf-8").decode(contents));
         } catch (e) {
@@ -112,27 +114,17 @@ export default function WeatherWidget() {
     const initial = readWeatherFile();
     if (initial) updateDisplay(initial);
 
-    // --- Create the monitor and keep it alive ---
-    const monitor = Gio.File.new_for_path(cachePath).monitor(Gio.FileMonitorFlags.NONE, null);
-    monitor.connect("changed", (_monitor, _file, _otherFile, ev) => {
-        // Only react when the file has finished changing
-        if (ev === Gio.FileMonitorEvent.CHANGES_DONE_HINT) {
-            //console.log("cache updated, reloading");
-            const d = readWeatherFile();
-            if (d) updateDisplay(d);
-        }
-    });
-
     // Build the root widget
     const root = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
         cssClasses: ["grid-card", "weather-card"],
-        hexpand: false,
-        vexpand: true,
+        hexpand: true,
     });
 
-    // Attach monitor to the widget so it isn't garbage collected
-    (root as any).__weatherMonitor = monitor;
+    watchFile(cachePath, () => {
+        const d = readWeatherFile();
+        if (d) updateDisplay(d);
+    }, root);
 
     // Build the UI structure
     const currentRow = new Gtk.Box({
@@ -149,7 +141,7 @@ export default function WeatherWidget() {
     currentRow.append(currentInfoBox);
     root.append(currentRow);
 
-    root.append(new Gtk.Box({ heightRequest: 20 }));
+    root.append(new Gtk.Box({ vexpand: true }));
 
     const sep1 = new Gtk.Box({ cssClasses: ["weather-sep"], heightRequest: 1, hexpand: true });
     root.append(sep1);
@@ -168,7 +160,7 @@ export default function WeatherWidget() {
     todayRow.append(todayInfoBox);
     root.append(todayRow);
 
-    root.append(new Gtk.Box({ heightRequest: 5 }));
+    root.append(new Gtk.Box({ vexpand: true }));
 
     const sep2 = new Gtk.Box({ cssClasses: ["weather-sep"], heightRequest: 1, hexpand: true });
     root.append(sep2);

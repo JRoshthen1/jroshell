@@ -6,14 +6,26 @@ export default function Clock() {
     const date = createPoll("", 1000, `date "+%A, %B %d"`);
 
     return (
-        <box 
+        <box
             orientation={Gtk.Orientation.VERTICAL} 
             hexpand={true} 
+            vexpand={true} 
             halign={Gtk.Align.FILL} 
-            cssClasses={["grid-card", "clock-card"]}
+            valign={Gtk.Align.FILL} 
+            cssClasses={["grid-card"]}
         >
-            <label label={date} halign={Gtk.Align.CENTER} class="clock-date" />
-            <label label={time} halign={Gtk.Align.CENTER} class="clock-time" />
+
+            <box 
+                orientation={Gtk.Orientation.VERTICAL} 
+                hexpand={true} 
+                vexpand={true} 
+                halign={Gtk.Align.FILL} 
+                valign={Gtk.Align.CENTER} 
+            >
+                <label label={date} halign={Gtk.Align.CENTER} class="clock-date" />
+                <label label={time} halign={Gtk.Align.CENTER} valign={Gtk.Align.CENTER} class="clock-time" />
+            </box>
         </box>
+
     );
 }

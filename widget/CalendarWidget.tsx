@@ -1,16 +1,17 @@
 import { Gtk } from "ags/gtk4";
 
 export default function CalendarWidget() {
-    const calendar = new Gtk.Calendar();
-    calendar.set_hexpand(true);
-    calendar.set_vexpand(true);
+    const calendar = new Gtk.Calendar({
+        vexpand: true,
+        hexpand: true,
+    });
     calendar.add_css_class("calendar-widget");
     calendar.add_css_class("grid-card");
 
     // Wrap in a box to ensure proper expansion and alignment
     const container = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
-        hexpand: true,
+        hexpand: false,
         vexpand: true,
     });
     container.append(calendar);
