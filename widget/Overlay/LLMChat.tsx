@@ -1,7 +1,7 @@
 import { Gtk } from "ags/gtk4";
 import { createState, createEffect } from "ags";
 import Pango from "gi://Pango";
-import { streamCompletion, type Message, type Backend, getConfig, MODELS } from "../lib/llm";
+import { streamCompletion, type Message, type Backend, getConfig, MODELS } from "../../lib/llm";
 
 function MessageLabel(msg: Message) {
     let displayContent = msg.content;

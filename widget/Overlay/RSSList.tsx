@@ -2,7 +2,7 @@ import { Gtk } from "ags/gtk4";
 import { createState } from "ags";
 import GLib from "gi://GLib";
 import Gio from "gi://Gio";
-import { watchFile } from "../lib/fileMonitor";
+import { watchFile } from "../../lib/fileMonitor";
 
 type FeedItem = {
     title: string;
