@@ -16,6 +16,7 @@ PanelWindow {
         anchors.fill: parent
         spacing: 8
 
+        // Left group
         Loader {
             active: true
             sourceComponent: Workspaces {}
@@ -28,8 +29,14 @@ PanelWindow {
             sourceComponent: Windows {}
         }
 
-        // ── Spacer: pushes everything below to the right ──
+        // Spacer
         Item { Layout.fillWidth: true }
+
+        // Right group
+        Loader {
+            active: true
+            sourceComponent: Mpris { parentWindow: bar }
+        }
 
         Loader {
             active: true

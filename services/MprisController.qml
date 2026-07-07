@@ -24,7 +24,7 @@ Singleton {
 
 	property bool __reverse: false;
 
-	property var activeTrack;
+	property var activeTrack: null;
 
 	readonly property bool hasActivePlasmaIntegration: Mpris.players.values.some(
 		p => p.dbusName?.startsWith('org.mpris.MediaPlayer2.plasma-browser-integration')
