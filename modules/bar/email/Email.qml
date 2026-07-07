@@ -57,7 +57,9 @@ RowLayout {
         offsetY: 4
         implicitWidth: 380
         implicitHeight: root.view === "list"
-            ? Math.min(emailListView.count * 48 + 48, 400)
+            ? (emailListView.count === 0
+                ? 168
+                : Math.min(emailListView.count * 48 + 48, 400))
             : 440
 
         onDismissed: root.popupOpen = false
@@ -85,7 +87,7 @@ RowLayout {
                 visible: root.view === "list"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredHeight: Math.min(count * 48, 340)
+                Layout.preferredHeight: count === 0 ? 120 : Math.min(count * 48, 340)
                 onEmailSelected: (id, subject, senderName) =>
                     root._openMessage(id, subject, senderName)
             }
