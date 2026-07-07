@@ -21,6 +21,13 @@ PanelWindow {
             sourceComponent: Workspaces {}
         }
 
+        // Workspace minimap: self-sizes to its content (true aspect)
+        Loader {
+            active: true
+            Layout.fillHeight: true
+            sourceComponent: Windows {}
+        }
+
         // ── Spacer: pushes everything below to the right ──
         Item { Layout.fillWidth: true }
 
