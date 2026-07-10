@@ -44,6 +44,7 @@ RowLayout {
         icon: "\uf42f"
         badgeCount: EmailService.unreadCount
         iconColor: EmailService.unreadCount > 0 ? "#fabd2f" : "#fbf1c7"
+        textPixelSize: 18
         onClicked: root.popupOpen = !root.popupOpen
     }
 

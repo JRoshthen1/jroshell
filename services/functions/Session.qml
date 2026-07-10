@@ -19,9 +19,9 @@ Singleton {
         Quickshell.execDetached(["niri", "msg", "action", "quit"]);
     }
 
-    function hibernate() {
-        Quickshell.execDetached(["bash", "-c", `systemctl hibernate || loginctl hibernate`]);
-    }
+    // function hibernate() {
+    //     Quickshell.execDetached(["bash", "-c", `systemctl hibernate || loginctl hibernate`]);
+    // }
 
     function poweroff() {
         Quickshell.execDetached(["bash", "-c", `systemctl poweroff || loginctl poweroff`]);

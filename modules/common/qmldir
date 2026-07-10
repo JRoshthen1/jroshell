@@ -1,5 +1,6 @@
 module common
 singleton Config 1.0 Config.qml
+singleton Time 1.0 Time.qml
 NerdIcon 1.0 NerdIcon.qml
 Badge 1.0 Badge.qml
 BarButton 1.0 BarButton.qml

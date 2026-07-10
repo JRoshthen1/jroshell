@@ -44,6 +44,7 @@ Item {
             width: implicitWidth
             height: parent.height
             icon: root.icon
+            iconPixelSize: root.textPixelSize
             color: root.iconColor
             padding: parent.height <= 20 ? 1 : (parent.height <= 28 ? 2 : 3)
         }
@@ -56,6 +57,7 @@ Item {
             text: root.text
             elide: Text.ElideRight
             font.pixelSize: root.textPixelSize
+            font.family: "BlexMono Nerd Font Mono, monospace"
             color: root.textColor
             verticalAlignment: Text.AlignVCenter
         }

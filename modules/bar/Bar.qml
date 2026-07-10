@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import "../common"
 import "./email"
+import "./datetime"
 
 // Bar.qml — Top panel anchored to screen edges.
 // Uses space-between layout: workspaces on the left, everything else right.
@@ -14,7 +15,7 @@ PanelWindow {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 8
+        spacing: 0
 
         // Left group
         Loader {
@@ -40,8 +41,17 @@ PanelWindow {
 
         Loader {
             active: true
-            Layout.rightMargin: 64
             sourceComponent: Email { parentWindow: bar }
+        }
+        Loader {
+            active: true
+            sourceComponent: Powermenu { parentWindow: bar }
+        }
+
+        Loader {
+            active: true
+            Layout.rightMargin: 64
+            sourceComponent: DateTime { parentWindow: bar }
         }
     }
 }

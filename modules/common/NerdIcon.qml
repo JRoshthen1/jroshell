@@ -9,12 +9,14 @@ Item {
 
     // ── Public properties ─────────────────────────
     property string icon: ""
+    property var iconPixelSize: null
     property int padding: 2
     property color color: "#fbf1c7"
     property string fontFamily: "Material Symbols Outlined, BlexMono Nerd Font Mono, monospace"
     property bool bold: false
 
     implicitWidth: nerdText.implicitWidth + padding * 2
+    implicitHeight: nerdText.implicitHeight + padding * 2
 
     Text {
         id: nerdText
@@ -23,7 +25,7 @@ Item {
         height: Math.max(1, parent.height - root.padding * 2)
         text: root.icon
         font.family: root.fontFamily
-        font.pixelSize: height
+        font.pixelSize: root.iconPixelSize === null ? height : root.iconPixelSize
         font.bold: root.bold
         color: root.color
         verticalAlignment: Text.AlignVCenter
