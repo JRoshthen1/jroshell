@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "../../services"
 
 // PopupAnchor.qml
 // Dumb shell: handles positioning + a subtle fade-in.
@@ -30,6 +31,35 @@ PopupWindow {
 
     signal dismissed()
     onVisibleChanged: if (!visible && root.open) root.dismissed()
+
+    // Reported so PopupScrim can carve this popup's rect out of its
+    // click-catcher region, in addition to the bar strip. Screen-space
+    // coordinates: parentWindow is anchored top/left/right, so its own
+    // origin is (0, 0).
+    Binding {
+        target: PopupCoordinator
+        when: root.visible
+        property: "activeX"
+        value: root.anchor.rect.x
+    }
+    Binding {
+        target: PopupCoordinator
+        when: root.visible
+        property: "activeY"
+        value: root.anchor.rect.y
+    }
+    Binding {
+        target: PopupCoordinator
+        when: root.visible
+        property: "activeWidth"
+        value: root.width
+    }
+    Binding {
+        target: PopupCoordinator
+        when: root.visible
+        property: "activeHeight"
+        value: root.height
+    }
 
     // All children declared inside PopupAnchor land here
     // via the default property alias.

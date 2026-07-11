@@ -6,9 +6,9 @@ import "../../services"
 // PopupScrim.qml
 // Invisible full-screen click-catcher, present only while a bar popup is
 // open (see shell.qml). Popups don't grab the pointer (see PopupAnchor),
-// so this closes the active popup on any press outside the bar strip
-// itself — clicks inside that strip fall through to the bar so its own
-// buttons keep handling their own taps (open/close/switch popup).
+// so this closes the active popup on any press outside the bar strip and
+// the popup itself — clicks in either area fall through to whatever's
+// actually there (the bar's own buttons, or the popup's own content).
 PanelWindow {
     id: root
 
@@ -20,11 +20,21 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     mask: Region {
-        x: 0
-        y: 0
-        width: root.width
-        height: Config.barHeight
         intersection: Intersection.Xor
+
+        Region {
+            x: 0
+            y: 0
+            width: root.width
+            height: Config.barHeight
+        }
+
+        Region {
+            x: PopupCoordinator.activeX
+            y: PopupCoordinator.activeY
+            width: PopupCoordinator.activeWidth
+            height: PopupCoordinator.activeHeight
+        }
     }
 
     MouseArea {
