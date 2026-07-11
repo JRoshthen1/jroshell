@@ -13,7 +13,7 @@ RowLayout {
     spacing: 0
 
     property QtObject parentWindow: null
-    property bool popupOpen: false
+    readonly property bool popupOpen: PopupCoordinator.isOpen("email")
 
     // ── View state ─────────────────────────────────
     property string view: "list"
@@ -45,7 +45,7 @@ RowLayout {
         badgeCount: EmailService.unreadCount
         iconColor: EmailService.unreadCount > 0 ? "#fabd2f" : "#fbf1c7"
         textPixelSize: 18
-        onClicked: root.popupOpen = !root.popupOpen
+        onClicked: PopupCoordinator.toggle("email")
     }
 
     // ── Popup ──────────────────────────────────────
@@ -63,7 +63,7 @@ RowLayout {
                 : Math.min(emailListView.count * 48 + 48, 400))
             : 440
 
-        onDismissed: root.popupOpen = false
+        onDismissed: PopupCoordinator.close("email")
 
         ColumnLayout {
             anchors.fill: parent

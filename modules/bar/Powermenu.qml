@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls.Basic
 import "../common"
 import "../../services"
 import "../../services/functions"
@@ -12,7 +13,7 @@ RowLayout {
     spacing: 0
 
     property QtObject parentWindow: null
-    property bool popupOpen: false
+    readonly property bool popupOpen: PopupCoordinator.isOpen("power")
 
 
     // ── Bar button ─────────────────────────────────
@@ -22,7 +23,7 @@ RowLayout {
         backgroundColor: "#3c3836"
         icon: ""
         textPixelSize: 14
-        onClicked: root.popupOpen = !root.popupOpen
+        onClicked: PopupCoordinator.toggle("power")
     }
 
     // ── Popup ──────────────────────────────────────
@@ -34,47 +35,63 @@ RowLayout {
         offsetX: 0
         offsetY: 4
         implicitWidth: 380
-        implicitHeight: 150
-        onDismissed: root.popupOpen = false
+        implicitHeight: contentColumn.implicitHeight + contentColumn.anchors.margins * 2
+        onDismissed: PopupCoordinator.close("power")
 
         ColumnLayout {
-            anchors.fill: parent
+            id: contentColumn
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
             anchors.margins: 8
             spacing: 4
 
             // show power options
-            ListView {
-                id: powerOptionsList
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 2
-                clip: true
-
+            Repeater {
                 model: ListModel {
-                    ListElement { label: "Suspend";  icon: ""; action: "suspend" }
-                    ListElement { label: "Reboot";   icon: ""; action: "reboot" }
-                    ListElement { label: "Shutdown"; icon: ""; action: "poweroff" }
+                    // holdDelay: ms the item must be held before it fires.
+                    // Lock is near-instant; destructive actions require a hold
+                    // so a stray click can't suspend/reboot/shut down the box.
+                    ListElement { label: "Lock";  glyph: ""; actionKind: "lock"; holdDelay: 1 }
+                    ListElement { label: "Suspend";  glyph: ""; actionKind: "suspend"; holdDelay: 550 }
+                    ListElement { label: "Reboot";   glyph: ""; actionKind: "reboot"; holdDelay: 650 }
+                    ListElement { label: "Shutdown"; glyph: ""; actionKind: "poweroff"; holdDelay: 750 }
                 }
 
-                delegate: Rectangle {
+                delegate: DelayButton {
                     id: optionDelegate
                     required property string label
-                    required property string icon
-                    required property string action
+                    required property string glyph
+                    required property string actionKind
+                    required property int holdDelay
 
-                    width: powerOptionsList.width
+                    Layout.fillWidth: true
                     height: 36
-                    radius: 4
-                    color: optionMouseArea.containsMouse ? "#3c3836" : "transparent"
+                    delay: holdDelay
+                    hoverEnabled: true
+                    padding: 0
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
+                    background: Rectangle {
+                        radius: 4
+                        color: optionDelegate.pressed ? "#504945" : (optionDelegate.hovered ? "#3c3836" : "transparent")
+
+                        // Fill sliver showing hold progress while pressed.
+                        Rectangle {
+                            visible: optionDelegate.pressed
+                            anchors.left: parent.left
+                            anchors.bottom: parent.bottom
+                            width: parent.width * optionDelegate.progress
+                            height: 2
+                            radius: 1
+                            color: "#fb4934"
+                        }
+                    }
+
+                    contentItem: RowLayout {
                         spacing: 8
 
                         NerdIcon {
-                            icon: optionDelegate.icon
+                            icon: optionDelegate.glyph
                             color: "#ebdbb2"
                         }
 
@@ -86,18 +103,13 @@ RowLayout {
                         }
                     }
 
-                    MouseArea {
-                        id: optionMouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.popupOpen = false;
-                            switch (optionDelegate.action) {
-                            case "suspend":  Session.suspend();  break;
-                            case "reboot":   Session.reboot();   break;
-                            case "poweroff": Session.poweroff(); break;
-                            }
+                    onActivated: {
+                        PopupCoordinator.close("power");
+                        switch (optionDelegate.actionKind) {
+                        case "lock":  Session.lock();  break;
+                        case "suspend":  Session.suspend();  break;
+                        case "reboot":   Session.reboot();   break;
+                        case "poweroff": Session.poweroff(); break;
                         }
                     }
                 }

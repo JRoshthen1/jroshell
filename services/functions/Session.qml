@@ -7,8 +7,11 @@ import qs.modules.common
 Singleton {
     id: root
 
+    // The actual WlSessionLock lives in shell.qml, bound to this property.
+    property bool locked: false
+
     function lock() {
-        // stub for a lock quickshell component https://quickshell.org/docs/v0.3.0/types/Quickshell.Wayland/WlSessionLock/
+        root.locked = true;
     }
 
     function suspend() {

@@ -1,10 +1,12 @@
 import QtQuick
+import QtQuick.Controls.Basic
 
 // BarButton.qml
 // A bar-height clickable icon/text button with optional badge and background.
-// Composes NerdIcon + Text + Badge + MouseArea — replacing the repeated
-// Item { Text + Rectangle + MouseArea } pattern across bar widgets.
-Item {
+// Built on Control rather than ToolButton: AbstractButton's built-in `icon`
+// grouped property would collide with our plain-string `icon` (nerd font
+// codepoint), so press/hover state comes from TapHandler/HoverHandler instead.
+Control {
     id: root
 
     property string icon: ""
@@ -18,48 +20,43 @@ Item {
     property color backgroundColor: "transparent"
     property int backgroundRadius: 0
     property int horizontalMargin: 4
+    readonly property bool down: tapHandler.pressed
     signal clicked()
 
-    implicitWidth: content.implicitWidth + root.horizontalMargin * 2
     implicitHeight: 24
+    padding: 0
+    leftPadding: root.horizontalMargin
+    rightPadding: root.horizontalMargin
+    hoverEnabled: true
 
-    // Optional background fill
-    Rectangle {
-        anchors.fill: parent
+    background: Rectangle {
         color: root.backgroundColor
         radius: root.backgroundRadius
         visible: root.backgroundColor.a > 0
-
+        opacity: root.down ? 0.8 : 1.0
     }
 
-    Row {
-        id: content
-        anchors.centerIn: parent
-        height: parent.height
+    contentItem: Row {
         spacing: 4
 
         NerdIcon {
-            id: iconArea
             visible: root.icon.length > 0
-            width: implicitWidth
-            height: parent.height
+            anchors.verticalCenter: parent.verticalCenter
             icon: root.icon
             iconPixelSize: root.textPixelSize
             color: root.iconColor
-            padding: parent.height <= 20 ? 1 : (parent.height <= 28 ? 2 : 3)
+            padding: root.height <= 20 ? 1 : (root.height <= 28 ? 2 : 3)
         }
 
         Text {
-            id: label
             visible: root.text.length > 0
+            anchors.verticalCenter: parent.verticalCenter
             width: root.maximumTextWidth > 0 ? Math.min(root.maximumTextWidth, implicitWidth) : implicitWidth
-            height: parent.height
             text: root.text
             elide: Text.ElideRight
             font.pixelSize: root.textPixelSize
             font.family: "BlexMono Nerd Font Mono, monospace"
             color: root.textColor
-            verticalAlignment: Text.AlignVCenter
         }
     }
 
@@ -73,9 +70,13 @@ Item {
         bgColor: root.badgeColor
     }
 
-    MouseArea {
-        anchors.fill: parent
+    HoverHandler {
+        id: hoverHandler
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+    }
+
+    TapHandler {
+        id: tapHandler
+        onTapped: root.clicked()
     }
 }

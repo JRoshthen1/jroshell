@@ -11,7 +11,7 @@ RowLayout {
     id: root
 
     property QtObject parentWindow: null
-    property bool popupOpen: false
+    readonly property bool popupOpen: PopupCoordinator.isOpen("mpris")
 
     implicitHeight: Config.barHeight
     spacing: 0
@@ -51,7 +51,7 @@ RowLayout {
             MprisController.activeTrack?.title,
             MprisController.activeTrack?.artist
         ].filter(s => s && s.length > 0).join(" - ")
-        onClicked: root.popupOpen = !root.popupOpen
+        onClicked: PopupCoordinator.toggle("mpris")
     }
 
     BarButton {
@@ -72,7 +72,7 @@ RowLayout {
         implicitWidth: 220
         implicitHeight: popupContent.implicitHeight + 20
 
-        onDismissed: root.popupOpen = false
+        onDismissed: PopupCoordinator.close("mpris")
 
         ColumnLayout {
             id: popupContent
@@ -101,8 +101,8 @@ RowLayout {
                     anchors.fill: parent
                     visible: !MprisController.activeTrack?.artUrl
                     icon: "\uf001"
+                    iconPixelSize: 60
                     color: "#665c54"
-                    padding: 60
                 }
             }
 

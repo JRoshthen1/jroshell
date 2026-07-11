@@ -6,3 +6,4 @@ Badge 1.0 Badge.qml
 BarButton 1.0 BarButton.qml
 PopupAnchor 1.0 PopupAnchor.qml
 PopupMenu 1.0 PopupMenu.qml
+PopupScrim 1.0 PopupScrim.qml

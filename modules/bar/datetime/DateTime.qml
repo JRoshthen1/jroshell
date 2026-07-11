@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../common"
+import "../../../services"
 
 // DateTime.qml
 // Bar button showing time (hh:mm) and date (dd.MM.yyyy). Click opens a
@@ -12,7 +13,7 @@ RowLayout {
     spacing: 0
 
     property QtObject parentWindow: null
-    property bool popupOpen: false
+    readonly property bool popupOpen: PopupCoordinator.isOpen("datetime")
 
     // ── Bar button ─────────────────────────────────
     BarButton {
@@ -23,7 +24,7 @@ RowLayout {
         iconColor: "#fbf1c7"
         textColor: "#8ec07c"
         backgroundColor: "#3c3836"
-        onClicked: root.popupOpen = !root.popupOpen
+        onClicked: PopupCoordinator.toggle("datetime")
     }
 
     // ── Popup ──────────────────────────────────────
@@ -37,7 +38,7 @@ RowLayout {
         implicitWidth: 220
         implicitHeight: 320
 
-        onDismissed: root.popupOpen = false
+        onDismissed: PopupCoordinator.close("datetime")
 
         CalendarStrip {
             anchors.fill: parent

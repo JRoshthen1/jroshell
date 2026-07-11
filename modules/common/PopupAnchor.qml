@@ -16,7 +16,12 @@ PopupWindow {
     property int offsetY: 4
 
     visible: open && parentWindow != null
-    grabFocus: true
+    // Not grabFocus: true. Under wlroots compositors an xdg_popup grab
+    // swallows every click that lands on the parent client's own surfaces
+    // (e.g. other bar buttons) without delivering them anywhere, so a
+    // click-outside-to-close never reaches the bar. See PopupScrim, which
+    // handles outside-click dismissal explicitly instead.
+    grabFocus: false
     color: "#282828"
 
     anchor.window: parentWindow

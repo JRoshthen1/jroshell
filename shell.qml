@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -5,6 +6,9 @@ import Quickshell.Wayland
 import Niri
 import "./modules/bar/"
 import "./modules/common/"
+import "./modules/lockscreen/"
+import "./services/"
+import "./services/functions/"
 
 ShellRoot{
     id: root
@@ -25,4 +29,27 @@ ShellRoot{
     }
 
     LazyLoader{ active: true; component: Bar{} }
+
+    Loader {
+        active: PopupCoordinator.activeId !== ""
+        sourceComponent: PopupScrim {}
+    }
+
+    LockContext {
+        id: lockContext
+
+        onUnlocked: Session.locked = false
+    }
+
+    WlSessionLock {
+        id: sessionLock
+        locked: Session.locked
+
+        WlSessionLockSurface {
+            LockSurface {
+                anchors.fill: parent
+                context: lockContext
+            }
+        }
+    }
 }
